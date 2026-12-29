@@ -22,28 +22,49 @@ jobs:
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Instalar Godot
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -O godot.zip
           unzip -q godot.zip
           sudo mv Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
+
           wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O templates.zip
           mkdir -p ~/.local/share/godot/export_templates/4.4.1.stable
           unzip -q templates.zip -d /tmp/godot-templates
           mv /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.4.1.stable/
 
-      - name: Configurar Android e gerar APK
+      - name: Criar assinatura do APK
         run: |
           mkdir -p ~/.config/godot ~/.android
+
           printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.tres
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkeypair -keystore ~/.android/debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname 'CN=Android Debug,O=Android,C=US'
-          fi
+
+          keytool -genkeypair \
+            -keystore ~/.android/debug.keystore \
+            -alias androiddebugkey \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass android \
+            -keypass android \
+            -dname 'CN=Android Debug,O=Android,C=US'
+
+          keytool -list \
+            -keystore ~/.android/debug.keystore \
+            -storepass android \
+            -alias androiddebugkey
+
+      - name: Compilar jogo e gerar APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
           mkdir -p build
           godot --headless --editor --path . --import
-          godot --headless --path . --export-debug Android build/fazendinha.apk
+          godot --headless --verbose --path . --export-debug Android build/fazendinha.apk
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
