@@ -1,0 +1,7 @@
+Minha Fazendinha - protótipo Godot 4.4.1
+
+Envie os arquivos para a raiz de um repositório GitHub, incluindo .github/workflows/android.yml.
+No GitHub, abra Actions > Gerar APK > Run workflow. Ao terminar, abra a execução e baixe o artefato Fazendinha-APK. Descompacte o artefato para obter o APK.
+Também é possível abrir project.godot no editor Godot 4.4.1 e testar no computador.
+
+Protótipo offline com gráficos desenhados por código. Não foi compilado ou testado nesta conversa. O APK será de desenvolvimento, não de publicação na Play Store. O salvamento é local.
